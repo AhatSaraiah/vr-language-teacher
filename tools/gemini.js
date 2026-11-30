@@ -1,4 +1,5 @@
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const languages = require('./languages');
 
 // Initialize Gemini
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
@@ -10,10 +11,12 @@ const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
  * @param {string} recentHistoryText - Formatted string of past conversation.
  * @param {string} mimeType - Audio mime type (e.g. 'audio/webm').
  * @param {string} audioBase64 - Base64 string of the audio input.
+ * @param {string} [languageCode] - Language the lesson is taught in.
  * @returns {Promise<{transcript: string, replyText: string}>}
  */
-async function processChat(systemPrompt, recentHistoryText, mimeType, audioBase64) {
-    console.log('Processing chat with Gemini 2.5 Flash...');
+async function processChat(systemPrompt, recentHistoryText, mimeType, audioBase64, languageCode) {
+    const language = languages.getLanguage(languageCode);
+    console.log(`Processing ${language.name} chat with Gemini...`);
 
     // Gemini 2.5 Flash is efficient for Audio
     const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -32,8 +35,8 @@ async function processChat(systemPrompt, recentHistoryText, mimeType, audioBase6
     Review the *entire* conversation history above to know what has already been discussed (e.g. if name, passport, or purpose was already given).
     Do not ask for information that has already been provided.
     Output a JSON object with two fields (do not use markdown blocks):
-    1. "transcript": The exact English text of what the student said.
-    2. "replyText": Your conversational response as the teacher (keep it brief and spoken-style in 1-2 sentences).
+    1. "transcript": The exact ${language.name} text of what the student said.
+    2. "replyText": Your conversational response as the teacher, in ${language.name} (keep it brief and spoken-style in 1-2 sentences).
     `;
 
     const parts = [
@@ -79,14 +82,16 @@ async function processChat(systemPrompt, recentHistoryText, mimeType, audioBase6
  * @param {Array} transcript - Array of {role, text} objects.
  * @returns {Promise<string>} - Markdown string of feedback.
  */
-async function generateFeedback(transcript) {
-    console.log('Generating Feedback with Gemini...');
+async function generateFeedback(transcript, languageCode) {
+    const language = languages.getLanguage(languageCode);
+    console.log(`Generating ${language.name} Feedback with Gemini...`);
     const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
     const model = genAI.getGenerativeModel({ model: modelName });
 
     const result = await model.generateContent(`
-        Analyze this English learning session transcript: ${JSON.stringify(transcript)}. 
+        Analyze this ${language.name} learning session transcript: ${JSON.stringify(transcript)}.
         Provide constructive feedback on grammar and vocabulary in 3 bullet points.
+        Quote the student's mistakes in ${language.name} and write the explanations in English.
     `);
 
     return result.response.text();

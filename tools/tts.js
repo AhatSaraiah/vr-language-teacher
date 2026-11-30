@@ -1,24 +1,28 @@
 const axios = require('axios');
 const googleTTS = require('google-tts-api');
+const languages = require('./languages');
 
 /**
  * generateSpeech
  * Converts text to speech using ElevenLabs (Paid) or Google TTS (Free Fallback).
  * @param {string} text - The strict text to speak.
+ * @param {string} [languageCode] - Target language (e.g. 'en', 'ar', 'he').
  * @returns {Promise<string>} - The base64 Data URI of the audio (MP3).
  */
-async function generateSpeech(text) {
+async function generateSpeech(text, languageCode) {
     if (!text) return null;
 
+    const language = languages.getLanguage(languageCode);
+
     try {
-        console.log('Generating speech with ElevenLabs...');
-        const voiceId = process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM';
+        console.log(`Generating ${language.name} speech with ElevenLabs...`);
+        const voiceId = language.voiceId;
 
         const response = await axios.post(
             `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
             {
                 text: text,
-                model_id: 'eleven_turbo_v2', // Faster and cheaper
+                model_id: process.env.ELEVENLABS_MODEL || language.elevenModel,
                 voice_settings: { stability: 0.5, similarity_boost: 0.75 }
             },
             {
@@ -36,12 +40,12 @@ async function generateSpeech(text) {
 
     } catch (elevenError) {
         console.error('ElevenLabs TTS Error:', elevenError.response ? elevenError.response.data.toString() : elevenError.message);
-        console.warn('Falling back to Google TTS (Free)...');
+        console.warn(`Falling back to Google TTS (Free) for ${language.name}...`);
 
         try {
-            // Google TTS Fallback
+            // Google TTS Fallback, in the lesson's language
             const base64 = await googleTTS.getAudioBase64(text, {
-                lang: 'en',
+                lang: language.googleTtsCode,
                 slow: false,
                 host: 'https://translate.google.com',
                 timeout: 10000,

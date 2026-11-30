@@ -7,6 +7,7 @@ const path = require('path');
 // Local Tools
 const geminiTool = require('./tools/gemini');
 const ttsTool = require('./tools/tts');
+const languages = require('./tools/languages');
 
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
@@ -59,6 +60,7 @@ const MOCK_DB = {
             id: 'l1',
             teacher_id: 't1', // Content ownership (optional)
             title: 'At the Airport',
+            language: 'en',
             skybox_url: '/img/officer_hd_composite.png',
             system_prompt: 'You are an immigration officer at an airport. Ask the student for their passport and purpose of visit. Start with "Next please!".',
             initial_message: 'Next please! May I see your passport?',
@@ -72,6 +74,7 @@ const MOCK_DB = {
             id: 'l2',
             teacher_id: 't1',
             title: 'Coffee Shop / Restaurant',
+            language: 'en',
             skybox_url: 'img/restaurant.png',
             system_prompt: 'You are a waiter at a cozy restaurant. Welcome the customer and ask for their order. Be polite and helpful.',
             initial_message: 'Welcome! Here is your menu. What can I get for you today?',
@@ -85,6 +88,7 @@ const MOCK_DB = {
             id: 'l3',
             teacher_id: 't1',
             title: 'Hotel Check-in',
+            language: 'en',
             skybox_url: 'img/hotel.png',
             skybox_rotation: '0 -90 0', // Rotates background to face the desk
             system_prompt: 'You are a receptionist at a luxury hotel. Welcome the guest and ask for their reservation details.',
@@ -93,6 +97,37 @@ const MOCK_DB = {
                 { text: "Reception Desk", pos: "0 2.2 -3", rot: "0 0 0", scale: "2 2 2" },
                 { text: "Elevators ->", pos: "4 2 0", rot: "0 -90 0", scale: "2 2 2" },
                 { text: "Lounge", pos: "-4 2 0", rot: "0 90 0", scale: "2 2 2" }
+            ]
+        },
+        {
+            // Same airport scene, taught in Arabic. Scene signage stays in English,
+            // the way real airport signs are, so the 3D labels stay legible.
+            id: 'l4',
+            teacher_id: 't1',
+            title: 'في المطار (At the Airport)',
+            language: 'ar',
+            skybox_url: '/img/officer_hd_composite.png',
+            system_prompt: 'أنت موظف جوازات في مطار. اطلب من الطالب جواز سفره والغرض من الزيارة. ابدأ بعبارة: التالي من فضلك! تحدث بجمل قصيرة وواضحة.',
+            initial_message: 'التالي من فضلك! هل يمكنني رؤية جواز سفرك؟',
+            labels: [
+                { text: "Gates 1-20 ->", pos: "5 3 1", rot: "0 -90 0", scale: "2.5 2.5 2.5" },
+                { text: "<- Baggage Claim", pos: "-5 3 1", rot: "0 90 0", scale: "2.5 2.5 2.5" },
+                { text: "Security Check", pos: "0 4 6", rot: "0 180 0", scale: "4 4 4" }
+            ]
+        },
+        {
+            // Restaurant scene taught in Turkish.
+            id: 'l5',
+            teacher_id: 't1',
+            title: 'Restoranda (Coffee Shop / Restaurant)',
+            language: 'tr',
+            skybox_url: 'img/restaurant.png',
+            system_prompt: 'Sen bir restoranda garsonsun. Müşteriyi karşıla ve siparişini sor. Kibar ve yardımcı ol. Kısa ve net cümlelerle konuş.',
+            initial_message: 'Hoş geldiniz! Menümüz burada. Bugün ne almak istersiniz?',
+            labels: [
+                { text: "Menu", pos: "-2 1.5 -1", rot: "0 45 0", scale: "1.5 1.5 1.5" },
+                { text: "Pastries", pos: "2 2 -3", rot: "0 -30 0", scale: "2 2 2" },
+                { text: "Order Here", pos: "0 2.5 -3", rot: "0 0 0", scale: "2 2 2" }
             ]
         }
     ],
@@ -127,7 +162,16 @@ app.post('/api/login', (req, res) => {
     res.json({
         user: { id: user.id, name: user.name, plan: user.plan, email: user.email },
         students: myStudents,
-        lessons: lessons
+        lessons: lessons,
+        languages: languages.listLanguages()
+    });
+});
+
+// Language catalogue (used by the UI and by clients that build their own picker)
+app.get('/api/languages', (req, res) => {
+    res.json({
+        defaultLanguage: languages.DEFAULT_LANGUAGE,
+        languages: languages.listLanguages()
     });
 });
 
@@ -158,7 +202,8 @@ app.post('/api/chat', upload.single('audio'), async (req, res) => {
         const recentHistoryText = history.slice(-100).map(turn => `${turn.role === 'user' ? 'Student' : 'Teacher'}: ${turn.text}`).join('\n');
 
         const lesson = MOCK_DB.lessons.find(l => l.id === lessonId);
-        const systemPrompt = lesson ? lesson.system_prompt : 'You are a helpful English teacher.';
+        const language = languages.getLanguage(lesson && lesson.language);
+        const systemPrompt = lesson ? lesson.system_prompt : `You are a helpful ${language.name} teacher.`;
 
         if (!req.file) {
             return res.status(400).json({ error: 'No audio file provided' });
@@ -171,20 +216,22 @@ app.post('/api/chat', upload.single('audio'), async (req, res) => {
             systemPrompt,
             recentHistoryText,
             mimeType,
-            audioBase64
+            audioBase64,
+            language.code
         );
 
         // Update History
         history.push({ role: 'user', text: transcript });
         history.push({ role: 'teacher', text: replyText });
 
-        // 2. Generate Speech
-        const audioUrl = await ttsTool.generateSpeech(replyText);
+        // 2. Generate Speech in the lesson's language
+        const audioUrl = await ttsTool.generateSpeech(replyText, language.code);
 
         res.json({
             transcript: transcript || "(Audio processed directly)",
             replyText: replyText,
-            audioUrl: audioUrl
+            audioUrl: audioUrl,
+            language: language.code
         });
 
     } catch (error) {
@@ -200,8 +247,11 @@ app.post('/api/chat', upload.single('audio'), async (req, res) => {
 app.post('/api/session/end', async (req, res) => {
     const { userId, lessonId, transcript } = req.body;
 
-    // Generate AI Feedback
-    const feedback = await geminiTool.generateFeedback(transcript);
+    const lesson = MOCK_DB.lessons.find(l => l.id === lessonId);
+    const language = languages.getLanguage(lesson && lesson.language);
+
+    // Generate AI Feedback in the lesson's language
+    const feedback = await geminiTool.generateFeedback(transcript, language.code);
 
     const session = {
         id: 'sess_' + Date.now(),
@@ -236,7 +286,7 @@ app.get('/api/student/:studentId/history', (req, res) => {
 
 if (require.main === module) {
     app.listen(port, () => {
-        console.log(`VR English Teacher Server running at http://localhost:${port}`);
+        console.log(`VR Language Teacher Server running at http://localhost:${port}`);
     });
 }
 

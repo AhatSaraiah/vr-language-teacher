@@ -1,0 +1,15 @@
+{
+  "name": "vr-language-teacher",
+  "owner": {
+    "name": "Ahat Saraiah",
+    "url": "https://github.com/AhatSaraiah"
+  },
+  "plugins": [
+    {
+      "name": "vr-lesson-builder",
+      "source": "./skills/vr-lesson-builder",
+      "description": "Build and validate VR language lessons for the vr-language-teacher app: system prompt, opening line, 3D signage and skybox, in any of ten languages.",
+      "version": "1.0.0"
+    }
+  ]
+}

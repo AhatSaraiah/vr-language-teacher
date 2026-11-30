@@ -8,7 +8,7 @@ AFRAME.registerComponent('billboard', {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('VR English Teacher App Initialized');
+    console.log('VR Language Teacher App Initialized');
 
     // UI Elements
     const loginOverlay = document.getElementById('login-overlay');
@@ -88,12 +88,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 studentSelect.appendChild(opt);
             });
 
-            // Clear & Fill Lesson Select
+            // Clear & Fill Lesson Select, labelled with the language it teaches
+            const languageNames = {};
+            (data.languages || []).forEach(lang => {
+                languageNames[lang.code] = lang.name;
+            });
             lessonSelect.innerHTML = '<option value="">-- Choose Lesson --</option>';
             lessons.forEach(l => {
                 const opt = document.createElement('option');
                 opt.value = JSON.stringify(l); // Store full object
-                opt.textContent = l.title;
+                const languageLabel = languageNames[l.language] || 'English';
+                opt.textContent = `${l.title} · ${languageLabel}`;
                 lessonSelect.appendChild(opt);
             });
 

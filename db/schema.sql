@@ -15,6 +15,7 @@ create table lessons (
   id uuid primary key default uuid_generate_v4(),
   teacher_id uuid references teachers(id) on delete cascade,
   title text not null,
+  language text not null default 'en', -- ISO 639-1 code of the language taught (en, ar, he, tr, ...)
   skybox_url text not null, -- URL to 360 image
   system_prompt text not null, -- The "Brain" of the AI for this lesson
   initial_message text, -- What the AI says first
