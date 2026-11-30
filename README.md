@@ -97,13 +97,27 @@ capture and WebXR.
 | POST | `/api/session/end` | Stores the transcript and returns AI feedback |
 | GET | `/api/student/:id/history` | Past sessions for a student, newest first |
 
+## Lessons are data
+
+Each lesson is one JSON file in `lessons/`, loaded at startup in filename order. Adding a scenario, a
+language or a whole curriculum is dropping in a file, and a malformed file is reported and skipped
+instead of breaking the app:
+
+```bash
+cp lessons/01-airport-en.json lessons/06-pharmacy-he.json   # then edit it
+npm start                                                    # it appears in the picker
+```
+
+The `vr-lesson-builder` skill below writes files in exactly this format, and its validator checks them
+before they land.
+
 ## Adding a language
 
 1. Add an entry to `LANGUAGES` in `tools/languages.js` (name, native name, Google TTS code, ElevenLabs
    model).
 2. Optionally set `ELEVENLABS_VOICE_ID_<CODE>` to a voice that speaks it.
-3. Give a lesson that `language` code, either in the lesson store in `server.js` or as the `language`
-   column in `db/schema.sql`.
+3. Give a lesson that `language` code, in its file under `lessons/` (or as the `language` column in
+   `db/schema.sql`).
 4. Write that lesson's `system_prompt` and `initial_message` in the target language.
 
 ## Use it as an agent skill

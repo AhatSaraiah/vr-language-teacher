@@ -1,0 +1,29 @@
+{
+  "id": "l5",
+  "teacher_id": "t1",
+  "title": "Restoranda (Coffee Shop / Restaurant)",
+  "language": "tr",
+  "skybox_url": "img/restaurant.png",
+  "system_prompt": "Sen bir restoranda garsonsun. Müşteriyi karşıla ve siparişini sor. Kibar ve yardımcı ol. Kısa ve net cümlelerle konuş.",
+  "initial_message": "Hoş geldiniz! Menümüz burada. Bugün ne almak istersiniz?",
+  "labels": [
+    {
+      "text": "Menu",
+      "pos": "-2 1.5 -1",
+      "rot": "0 45 0",
+      "scale": "1.5 1.5 1.5"
+    },
+    {
+      "text": "Pastries",
+      "pos": "2 2 -3",
+      "rot": "0 -30 0",
+      "scale": "2 2 2"
+    },
+    {
+      "text": "Order Here",
+      "pos": "0 2.5 -3",
+      "rot": "0 0 0",
+      "scale": "2 2 2"
+    }
+  ]
+}

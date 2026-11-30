@@ -51,12 +51,14 @@ describe('vr-lesson-builder validator', () => {
     });
 
     it('accepts every lesson the app ships with', () => {
-        // The lessons live in server.js; validate the shapes it declares.
-        const serverSource = fs.readFileSync(path.resolve(__dirname, '../server.js'), 'utf8');
-        const languageCodes = [...serverSource.matchAll(/language: '([a-z]{2})'/g)].map(m => m[1]);
-        expect(languageCodes.length).toBeGreaterThanOrEqual(5);
-        languageCodes.forEach(code => {
-            expect(['en', 'ar', 'he', 'es', 'fr', 'de', 'it', 'pt', 'tr', 'ru']).toContain(code);
+        const { loadLessons } = require('../tools/lessons');
+        const { lessons, problems } = loadLessons();
+
+        expect(problems).toEqual([]);
+        expect(lessons.length).toBeGreaterThanOrEqual(5);
+        lessons.forEach(lesson => {
+            const { errors } = validate(lesson, IMAGE_DIR);
+            expect({ lesson: lesson.title, errors }).toEqual({ lesson: lesson.title, errors: [] });
         });
     });
 });

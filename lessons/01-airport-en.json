@@ -1,0 +1,29 @@
+{
+  "id": "l1",
+  "teacher_id": "t1",
+  "title": "At the Airport",
+  "language": "en",
+  "skybox_url": "/img/officer_hd_composite.png",
+  "system_prompt": "You are an immigration officer at an airport. Ask the student for their passport and purpose of visit. Start with \"Next please!\".",
+  "initial_message": "Next please! May I see your passport?",
+  "labels": [
+    {
+      "text": "Gates 1-20 ->",
+      "pos": "5 3 1",
+      "rot": "0 -90 0",
+      "scale": "2.5 2.5 2.5"
+    },
+    {
+      "text": "<- Baggage Claim",
+      "pos": "-5 3 1",
+      "rot": "0 90 0",
+      "scale": "2.5 2.5 2.5"
+    },
+    {
+      "text": "Security Check",
+      "pos": "0 4 6",
+      "rot": "0 180 0",
+      "scale": "4 4 4"
+    }
+  ]
+}

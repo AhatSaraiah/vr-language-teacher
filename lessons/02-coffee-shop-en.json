@@ -1,0 +1,29 @@
+{
+  "id": "l2",
+  "teacher_id": "t1",
+  "title": "Coffee Shop / Restaurant",
+  "language": "en",
+  "skybox_url": "img/restaurant.png",
+  "system_prompt": "You are a waiter at a cozy restaurant. Welcome the customer and ask for their order. Be polite and helpful.",
+  "initial_message": "Welcome! Here is your menu. What can I get for you today?",
+  "labels": [
+    {
+      "text": "Menu",
+      "pos": "-2 1.5 -1",
+      "rot": "0 45 0",
+      "scale": "1.5 1.5 1.5"
+    },
+    {
+      "text": "Pastries",
+      "pos": "2 2 -3",
+      "rot": "0 -30 0",
+      "scale": "2 2 2"
+    },
+    {
+      "text": "Order Here",
+      "pos": "0 2.5 -3",
+      "rot": "0 0 0",
+      "scale": "2 2 2"
+    }
+  ]
+}

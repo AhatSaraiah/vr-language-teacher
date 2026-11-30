@@ -1,0 +1,30 @@
+{
+  "id": "l3",
+  "teacher_id": "t1",
+  "title": "Hotel Check-in",
+  "language": "en",
+  "skybox_url": "img/hotel.png",
+  "skybox_rotation": "0 -90 0",
+  "system_prompt": "You are a receptionist at a luxury hotel. Welcome the guest and ask for their reservation details.",
+  "initial_message": "Good afternoon! Welcome to the Grand Hotel. Do you have a reservation?",
+  "labels": [
+    {
+      "text": "Reception Desk",
+      "pos": "0 2.2 -3",
+      "rot": "0 0 0",
+      "scale": "2 2 2"
+    },
+    {
+      "text": "Elevators ->",
+      "pos": "4 2 0",
+      "rot": "0 -90 0",
+      "scale": "2 2 2"
+    },
+    {
+      "text": "Lounge",
+      "pos": "-4 2 0",
+      "rot": "0 90 0",
+      "scale": "2 2 2"
+    }
+  ]
+}

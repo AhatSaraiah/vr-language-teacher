@@ -8,6 +8,7 @@ const path = require('path');
 const geminiTool = require('./tools/gemini');
 const ttsTool = require('./tools/tts');
 const languages = require('./tools/languages');
+const lessonStore = require('./tools/lessons');
 
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
@@ -19,6 +20,8 @@ app.use(express.json());
 
 // Prevent 404 logs for favicon
 app.get('/favicon.ico', (req, res) => res.status(204).end());
+
+const lessonLoad = lessonStore.loadLessons();
 
 // --- MOCK DATABASE (In-Memory for Starter) ---
 // In a real app, replace this with Supabase Client queries
@@ -55,82 +58,10 @@ const MOCK_DB = {
         { id: 's3', name: 'Student C', teacherId: 't1', level: 'Advanced' },
         { id: 's4', name: 'Basic Student', teacherId: 't3', level: 'Beginner' }
     ],
-    lessons: [
-        {
-            id: 'l1',
-            teacher_id: 't1', // Content ownership (optional)
-            title: 'At the Airport',
-            language: 'en',
-            skybox_url: '/img/officer_hd_composite.png',
-            system_prompt: 'You are an immigration officer at an airport. Ask the student for their passport and purpose of visit. Start with "Next please!".',
-            initial_message: 'Next please! May I see your passport?',
-            labels: [
-                { text: "Gates 1-20 ->", pos: "5 3 1", rot: "0 -90 0", scale: "2.5 2.5 2.5" },
-                { text: "<- Baggage Claim", pos: "-5 3 1", rot: "0 90 0", scale: "2.5 2.5 2.5" },
-                { text: "Security Check", pos: "0 4 6", rot: "0 180 0", scale: "4 4 4" }
-            ]
-        },
-        {
-            id: 'l2',
-            teacher_id: 't1',
-            title: 'Coffee Shop / Restaurant',
-            language: 'en',
-            skybox_url: 'img/restaurant.png',
-            system_prompt: 'You are a waiter at a cozy restaurant. Welcome the customer and ask for their order. Be polite and helpful.',
-            initial_message: 'Welcome! Here is your menu. What can I get for you today?',
-            labels: [
-                { text: "Menu", pos: "-2 1.5 -1", rot: "0 45 0", scale: "1.5 1.5 1.5" },
-                { text: "Pastries", pos: "2 2 -3", rot: "0 -30 0", scale: "2 2 2" },
-                { text: "Order Here", pos: "0 2.5 -3", rot: "0 0 0", scale: "2 2 2" }
-            ]
-        },
-        {
-            id: 'l3',
-            teacher_id: 't1',
-            title: 'Hotel Check-in',
-            language: 'en',
-            skybox_url: 'img/hotel.png',
-            skybox_rotation: '0 -90 0', // Rotates background to face the desk
-            system_prompt: 'You are a receptionist at a luxury hotel. Welcome the guest and ask for their reservation details.',
-            initial_message: 'Good afternoon! Welcome to the Grand Hotel. Do you have a reservation?',
-            labels: [
-                { text: "Reception Desk", pos: "0 2.2 -3", rot: "0 0 0", scale: "2 2 2" },
-                { text: "Elevators ->", pos: "4 2 0", rot: "0 -90 0", scale: "2 2 2" },
-                { text: "Lounge", pos: "-4 2 0", rot: "0 90 0", scale: "2 2 2" }
-            ]
-        },
-        {
-            // Same airport scene, taught in Arabic. Scene signage stays in English,
-            // the way real airport signs are, so the 3D labels stay legible.
-            id: 'l4',
-            teacher_id: 't1',
-            title: 'في المطار (At the Airport)',
-            language: 'ar',
-            skybox_url: '/img/officer_hd_composite.png',
-            system_prompt: 'أنت موظف جوازات في مطار. اطلب من الطالب جواز سفره والغرض من الزيارة. ابدأ بعبارة: التالي من فضلك! تحدث بجمل قصيرة وواضحة.',
-            initial_message: 'التالي من فضلك! هل يمكنني رؤية جواز سفرك؟',
-            labels: [
-                { text: "Gates 1-20 ->", pos: "5 3 1", rot: "0 -90 0", scale: "2.5 2.5 2.5" },
-                { text: "<- Baggage Claim", pos: "-5 3 1", rot: "0 90 0", scale: "2.5 2.5 2.5" },
-                { text: "Security Check", pos: "0 4 6", rot: "0 180 0", scale: "4 4 4" }
-            ]
-        },
-        {
-            // Restaurant scene taught in Turkish.
-            id: 'l5',
-            teacher_id: 't1',
-            title: 'Restoranda (Coffee Shop / Restaurant)',
-            language: 'tr',
-            skybox_url: 'img/restaurant.png',
-            system_prompt: 'Sen bir restoranda garsonsun. Müşteriyi karşıla ve siparişini sor. Kibar ve yardımcı ol. Kısa ve net cümlelerle konuş.',
-            initial_message: 'Hoş geldiniz! Menümüz burada. Bugün ne almak istersiniz?',
-            labels: [
-                { text: "Menu", pos: "-2 1.5 -1", rot: "0 45 0", scale: "1.5 1.5 1.5" },
-                { text: "Pastries", pos: "2 2 -3", rot: "0 -30 0", scale: "2 2 2" },
-                { text: "Order Here", pos: "0 2.5 -3", rot: "0 0 0", scale: "2 2 2" }
-            ]
-        }
-    ],
+    // Lessons are loaded from ./lessons (one JSON file per lesson) so new
+    // scenarios and languages are content, not code.
+    lessons: lessonLoad.lessons,
+    lessonProblems: lessonLoad.problems,
     sessions: [],
     active_conversations: {}
 };
@@ -285,6 +216,7 @@ app.get('/api/student/:studentId/history', (req, res) => {
 });
 
 if (require.main === module) {
+    MOCK_DB.lessonProblems.forEach(problem => console.warn(`Lesson skipped: ${problem}`));
     app.listen(port, () => {
         console.log(`VR Language Teacher Server running at http://localhost:${port}`);
     });

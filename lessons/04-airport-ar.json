@@ -1,0 +1,29 @@
+{
+  "id": "l4",
+  "teacher_id": "t1",
+  "title": "في المطار (At the Airport)",
+  "language": "ar",
+  "skybox_url": "/img/officer_hd_composite.png",
+  "system_prompt": "أنت موظف جوازات في مطار. اطلب من الطالب جواز سفره والغرض من الزيارة. ابدأ بعبارة: التالي من فضلك! تحدث بجمل قصيرة وواضحة.",
+  "initial_message": "التالي من فضلك! هل يمكنني رؤية جواز سفرك؟",
+  "labels": [
+    {
+      "text": "Gates 1-20 ->",
+      "pos": "5 3 1",
+      "rot": "0 -90 0",
+      "scale": "2.5 2.5 2.5"
+    },
+    {
+      "text": "<- Baggage Claim",
+      "pos": "-5 3 1",
+      "rot": "0 90 0",
+      "scale": "2.5 2.5 2.5"
+    },
+    {
+      "text": "Security Check",
+      "pos": "0 4 6",
+      "rot": "0 180 0",
+      "scale": "4 4 4"
+    }
+  ]
+}
