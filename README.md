@@ -1,6 +1,6 @@
 # VR Language Teacher
 
-[![CI](https://github.com/AhatSaraiah/vr-english-agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AhatSaraiah/vr-english-agent/actions/workflows/ci.yml)
+[![CI](https://github.com/AhatSaraiah/vr-language-teacher/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AhatSaraiah/vr-language-teacher/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-18%20%7C%2020-339933?logo=node.js&logoColor=white)](package.json)
 [![Languages](https://img.shields.io/badge/languages-10-4CC3D9)](tools/languages.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -112,7 +112,7 @@ The repository is also a Claude Code plugin marketplace with one skill, `vr-less
 writes and validates new lessons in the shape the app loads:
 
 ```
-/plugin marketplace add AhatSaraiah/vr-english-agent
+/plugin marketplace add AhatSaraiah/vr-language-teacher
 /plugin install vr-lesson-builder@vr-language-teacher
 ```
 

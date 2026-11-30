@@ -17,7 +17,7 @@ requires Agensi or any paid listing.
 Inside Claude Code:
 
 ```
-/plugin marketplace add AhatSaraiah/vr-english-agent
+/plugin marketplace add AhatSaraiah/vr-language-teacher
 /plugin install vr-lesson-builder@vr-language-teacher
 ```
 
