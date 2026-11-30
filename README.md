@@ -4,6 +4,7 @@
 [![Node](https://img.shields.io/badge/node-18%20%7C%2020-339933?logo=node.js&logoColor=white)](package.json)
 [![Languages](https://img.shields.io/badge/languages-10-4CC3D9)](tools/languages.js)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Secret scan](https://github.com/AhatSaraiah/vr-language-teacher/actions/workflows/secrets.yml/badge.svg?branch=main)](https://github.com/AhatSaraiah/vr-language-teacher/actions/workflows/secrets.yml)
 
 A language lesson that happens inside a VR scene. The learner puts on a headset, lands in an airport
 terminal, restaurant or hotel lobby, speaks out loud, and an AI teacher answers in a voice, remembers
@@ -144,8 +145,15 @@ See [docs/PUBLISHING.md](docs/PUBLISHING.md) for the free directories the skill 
 npm test
 ```
 
-Twenty tests across three suites: the API (login, chat, language routing, fallback, history), the
+Twenty-six tests across four suites: the API (login, chat, language routing, fallback, history), the
 language registry (normalisation, model and voice selection, overrides) and the skill validator.
+
+## Secrets
+
+No key is committed, and the repository is checked for that rather than trusted: GitHub secret scanning
+and push protection are on, and a `Secret scan` workflow runs gitleaks over the full history on every
+push. Every credential is read from the environment at runtime; `.env.example` holds placeholders only.
+If you ever do commit one, rotate it first, the history rewrite comes second.
 
 ## Known limitations
 
